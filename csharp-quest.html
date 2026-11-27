@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C# Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1115; --surface:#171a21; --surface2:#1f2430; --text:#eef1f6; --muted:#8b93a7;
+  --accent:#5ee6c4; --accent2:#f2a65a; --border:#2a3040; --danger:#e8667a; --ok:#5ee6c4;
+  color-scheme: dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f6f5f1; --surface:#ffffff; --surface2:#eceae3; --text:#1c1f26; --muted:#656c7a;
+    --accent:#1a8f74; --accent2:#c97a2e; --border:#dcd9d0;
+    color-scheme: light;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --surface:#171a21; --surface2:#1f2430; --text:#eef1f6; --muted:#8b93a7;
+  --accent:#5ee6c4; --accent2:#f2a65a; --border:#2a3040;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  padding:0 16px 40px;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);}
+h1,h2,h3{font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing:-0.01em; margin:0 0 8px;}
+code, pre{font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;}
+pre{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:14px; line-height:1.5; color:var(--text);}
+.topbar{position:sticky; top:env(safe-area-inset-top,0px); background:var(--bg); display:flex; align-items:center; justify-content:space-between; padding:14px 0 12px; border-bottom:1px solid var(--border); margin-bottom:18px; z-index:5;}
+.brand{display:flex; align-items:baseline; gap:8px;}
+.brand b{font-family:"IBM Plex Mono",monospace; font-size:18px;}
+.brand span{color:var(--muted); font-size:12px;}
+.stats{display:flex; gap:14px; font-size:13px; color:var(--muted);}
+.stats b{color:var(--text)}
+.wrap{max-width:640px; margin:0 auto;}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:14px;}
+.btn{display:inline-block; background:var(--accent); color:#0b1410; border:none; padding:11px 18px; border-radius:9px; font-weight:600; font-size:14px; cursor:pointer;}
+.btn:disabled{opacity:.35; cursor:not-allowed}
+.btn.ghost{background:transparent; color:var(--text); border:1px solid var(--border);}
+input[type=text]{width:100%; padding:11px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-size:15px;}
+.levelgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px;}
+.level{border:1px solid var(--border); border-radius:12px; padding:14px 12px; background:var(--surface2); cursor:pointer; text-align:left;}
+.level.locked{opacity:.4; cursor:not-allowed;}
+.level.done{border-color:var(--accent);}
+.level b{display:block; font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); margin-bottom:4px;}
+.opt{display:block; width:100%; text-align:left; padding:12px 14px; margin:8px 0; border-radius:9px; border:1px solid var(--border); background:var(--surface2); color:var(--text); cursor:pointer; font-size:14px;}
+.opt.correct{border-color:var(--ok); background:rgba(94,230,196,.12);}
+.opt.wrong{border-color:var(--danger); background:rgba(232,102,122,.12);}
+.row{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+.muted{color:var(--muted); font-size:13px;}
+table{width:100%; border-collapse:collapse; font-size:14px;}
+th,td{text-align:left; padding:8px 6px; border-bottom:1px solid var(--border);}
+.pill{display:inline-block; padding:3px 9px; border-radius:999px; background:var(--surface2); border:1px solid var(--border); font-size:12px; color:var(--muted);}
+.navlink{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;}
+.navlink:hover{color:var(--text)}
+
+:root{--kw:#c9a7ff;--str:#f2a65a;--num:#7cc4ff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--kw:#7a42c9;--str:#a85a14;--num:#1d6fb8}}
+body{font-family:"IBM Plex Sans Thai",ui-sans-serif,system-ui,"Segoe UI",sans-serif}
+.k{color:var(--kw)}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--muted)}
+.opt code{white-space:pre;font-size:13px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lg{color:var(--accent)}
+.cur{display:inline-block;width:.55em;height:1em;margin-left:3px;background:var(--accent);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tbar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:8px}
+.tbar i{display:block;height:100%;width:100%;background:var(--accent);transition:width 1s linear,background .3s}
+.tbar.low i{background:var(--danger)}
+.opt.wrong{animation:shake .4s}
+.opt.correct{animation:pop .35s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pop{50%{transform:scale(1.03)}}
+.bump{display:inline-block;animation:pop .5s;color:var(--accent)}
+.path{padding:6px 0 20px}
+.link{display:block;width:100%;height:36px}
+.link path{fill:none;stroke:var(--border);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.link.on path{stroke:var(--accent);stroke-dasharray:none}
+.level{position:relative;display:block;width:150px;background:none;border:none;padding:0;text-align:center;color:var(--text);font:inherit;cursor:pointer}
+.level.L{margin-left:calc(28% - 75px)}.level.R{margin-left:calc(72% - 75px)}
+.orb{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);font:600 15px "IBM Plex Mono",monospace;color:var(--muted);position:relative}
+.level.ready .orb{border-color:var(--accent2);color:var(--accent2);animation:ring 2s infinite}
+.level.done .orb{border-color:var(--accent);color:var(--accent)}
+.level.done .orb::after{content:"✓";position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#0b1410;font:700 13px/22px sans-serif}
+.level.locked{opacity:.45;cursor:not-allowed}
+.level b{display:block;font-size:11px;margin:0}
+.level .t{font-size:13px;line-height:1.3}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(242,166,90,.45)}100%{box-shadow:0 0 0 14px rgba(242,166,90,0)}}
+.confetti{position:fixed;width:8px;height:12px;border-radius:2px;z-index:50;pointer-events:none;animation:fall 1.1s ease-out forwards}
+@keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:#0b1410;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:50;animation:toast 2s forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,12px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.level.done.max .orb::after{content:"★";background:var(--accent2)}
+.v{color:var(--accent)}
+.tab{font:inherit;font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer}
+.tab.on{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><b><span class="lg">{C#}</span> Quest<i class="cur"></i></b><span>สื่อการสอน C# แบบเกม</span></div>
+    <div class="stats" id="statbar"></div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+const CS_LEVELS = [
+  {id:1, title:"ตัวแปรและชนิดข้อมูล", time:30, lesson:"ตัวแปร (variable) คือที่เก็บค่าข้อมูล แต่ละตัวต้องมีชนิดข้อมูล (data type) เช่น int สำหรับเลขจำนวนเต็ม, double สำหรับทศนิยม, string สำหรับข้อความ, bool สำหรับจริง/เท็จ",
+   code:'int age = 17;\nstring name = "Nan";\ndouble score = 92.5;\nbool isPassed = true;',
+   q:"ข้อใดคือชนิดข้อมูลสำหรับเก็บข้อความใน C#?", opts:["int","string","bool","double"], a:1},
+  {id:2, title:"เงื่อนไข if-else", time:25, lesson:"คำสั่ง if-else ใช้ตัดสินใจทำงานตามเงื่อนไข ถ้าเงื่อนไขเป็นจริงจะทำงานใน if ถ้าเป็นเท็จจะไปทำงานใน else",
+   code:'int score = 75;\nif (score >= 50) {\n  Console.WriteLine("ผ่าน");\n} else {\n  Console.WriteLine("ไม่ผ่าน");\n}',
+   q:"จากโค้ดด้านบน ถ้า score = 40 จะได้ผลลัพธ์อะไร?", opts:["ผ่าน","ไม่ผ่าน","error","ไม่แสดงอะไร"], a:1},
+  {id:3, title:"การวนซ้ำ (Loop)", time:25, memory:true, memorizeTime:6, lesson:"for ใช้วนซ้ำตามจำนวนรอบที่กำหนด เหมาะเมื่อรู้จำนวนรอบล่วงหน้า ส่วน while ใช้วนซ้ำจนกว่าเงื่อนไขจะเป็นเท็จ",
+   code:'for (int i = 1; i <= 5; i++) {\n  Console.WriteLine(i);\n}',
+   q:"โค้ด for ด้านบนจะพิมพ์ตัวเลขกี่ครั้ง?", opts:["4","5","6","ไม่จำกัด"], a:1},
+  {id:4, title:"เมธอด/ฟังก์ชัน", time:20, lesson:"เมธอด (method) คือกลุ่มคำสั่งที่ตั้งชื่อไว้ เรียกใช้ซ้ำได้ ช่วยให้โค้ดเป็นระเบียบและไม่ต้องเขียนซ้ำ",
+   code:'static int Add(int a, int b) {\n  return a + b;\n}\n\nint result = Add(3, 4);',
+   q:"ตัวแปร result จากโค้ดด้านบนมีค่าเท่าใด?", opts:["3","4","7","12"], a:2},
+  {id:5, title:"อาร์เรย์ (Array)", time:20, lesson:"อาร์เรย์คือชุดของตัวแปรชนิดเดียวกันที่เก็บเรียงต่อกัน เข้าถึงสมาชิกได้ด้วยตำแหน่ง (index) โดยเริ่มนับจาก 0",
+   code:'int[] nums = {10, 20, 30};\nConsole.WriteLine(nums[1]);',
+   q:"โค้ดด้านบนจะพิมพ์ค่าอะไรออกมา?", opts:["10","20","30","error"], a:1},
+  {id:6, title:"Switch-case", time:20, lesson:"switch-case ใช้เลือกทำงานตามค่าตัวแปรหลายกรณี เขียนได้กระชับกว่า if-else ซ้อนกันหลายชั้น",
+   code:'int day = 3;\nswitch(day){\n  case 1: Console.WriteLine("จันทร์"); break;\n  case 2: Console.WriteLine("อังคาร"); break;\n  case 3: Console.WriteLine("พุธ"); break;\n  default: Console.WriteLine("ไม่ทราบ"); break;\n}',
+   q:"โค้ดด้านบนจะพิมพ์อะไร?", opts:["จันทร์","อังคาร","พุธ","ไม่ทราบ"], a:2},
+  {id:7, title:"สตริง (String)", time:20, memory:true, memorizeTime:6, lesson:"string ใช้เก็บข้อความ มีเมธอดช่วยจัดการ เช่น .Length หาความยาวของข้อความ",
+   code:'string word = "Csharp";\nConsole.WriteLine(word.Length);',
+   q:"โค้ดด้านบนจะพิมพ์ค่าอะไร?", opts:["5","6","7","Csharp"], a:1},
+  {id:8, title:"คลาสและอ็อบเจ็กต์", time:20, lesson:"คลาส (class) คือพิมพ์เขียวสำหรับสร้างอ็อบเจ็กต์ ซึ่งเก็บข้อมูลและพฤติกรรมไว้ด้วยกัน",
+   code:'class Student {\n  public string Name;\n}\n\nStudent s = new Student();\ns.Name = "Nan";\nConsole.WriteLine(s.Name);',
+   q:"โค้ดด้านบนจะพิมพ์ค่าอะไร?", opts:["Student","Name","Nan","error"], a:2},
+  {id:9, title:"เรียงโค้ด: คำนวณผลรวม", time:30, type:'order', lesson:"สลับบรรทัดการทำงานของโค้ดให้ถูกต้อง เพื่อให้โปรแกรมคำนวณผลรวมของเลข 1 ถึง 5 ได้ถูกต้อง",
+   lines:['int sum = 0;','for (int i = 1; i <= 5; i++) {','  sum += i;','}','Console.WriteLine(sum);']},
+  {id:10, title:"เรียงโค้ด: ตรวจเลขคู่-คี่", time:30, type:'order', lesson:"สลับบรรทัดการทำงานของโค้ดให้ถูกต้อง เพื่อให้โปรแกรมตรวจว่าเลขเป็นเลขคู่หรือเลขคี่",
+   lines:['int number = 7;','if (number % 2 == 0) {','  Console.WriteLine("เลขคู่");','} else {','  Console.WriteLine("เลขคี่");','}']},
+];
+const PHP_LEVELS = [
+  {id:101,title:"ตัวแปรและ echo",time:25,lesson:"โค้ด PHP เขียนอยู่ในแท็ก &lt;?php ตัวแปรต้องขึ้นต้นด้วยเครื่องหมาย $ และใช้ echo เพื่อแสดงผลออกทางหน้าเว็บ",code:'<?php\n$name = "Nok";\n$age = 15;\necho $name;',q:"ตัวแปรใน PHP ต้องขึ้นต้นด้วยสัญลักษณ์ใด?",opts:["#","$","@"],a:1},
+  {id:102,title:"เงื่อนไข if-else",time:25,lesson:"if-else ใช้ตัดสินใจตามเงื่อนไข เงื่อนไขอยู่ในวงเล็บ () คำสั่งอยู่ในปีกกา {} ส่วน else ทำงานเมื่อเงื่อนไขเป็นเท็จ",code:'$score = 55;\nif ($score >= 50) {\n  echo "ผ่าน";\n} else {\n  echo "ไม่ผ่าน";\n}',q:"โค้ดนี้แสดงผลอะไร?",opts:["ผ่าน","ไม่ผ่าน","ไม่แสดงอะไร"],a:0},
+  {id:103,title:"การวนซ้ำ for",time:25,memory:true,memorizeTime:6,lesson:"for ใช้วนซ้ำตามจำนวนรอบ ประกอบด้วยค่าเริ่มต้น เงื่อนไข และตัวนับ โดย $i++ คือเพิ่มค่าทีละ 1",code:'for ($i = 1; $i <= 3; $i++) {\n  echo $i;\n}',q:"โค้ดนี้แสดงผลอะไร?",opts:["123","012","1234"],a:0},
+  {id:104,title:"อาร์เรย์ (Array)",time:20,lesson:"อาร์เรย์เก็บข้อมูลหลายค่าไว้ในตัวแปรเดียว เข้าถึงด้วยตำแหน่ง (index) ที่เริ่มนับจาก 0",code:'$fruits = ["apple", "banana", "mango"];\necho $fruits[1];',q:"โค้ดนี้แสดงผลอะไร?",opts:["apple","banana","mango"],a:1},
+  {id:105,title:"ฟังก์ชัน",time:20,lesson:"ฟังก์ชันคือกลุ่มคำสั่งที่ตั้งชื่อไว้ ประกาศด้วยคำว่า function และส่งค่ากลับด้วย return",code:'function add($a, $b) {\n  return $a + $b;\n}\necho add(2, 3);',q:"โค้ดนี้แสดงผลอะไร?",opts:["5","23","add"],a:0},
+  {id:106,title:"วนอาร์เรย์ด้วย foreach",time:20,memory:true,memorizeTime:6,lesson:"foreach ใช้วนอ่านสมาชิกของอาร์เรย์ทีละตัว โดยไม่ต้องนับ index เอง",code:'$nums = [1, 2, 3];\nforeach ($nums as $n) {\n  echo $n * 2;\n}',q:"โค้ดนี้แสดงผลอะไร?",opts:["246","123","6"],a:0},
+  {id:107,title:"รับข้อมูลจากฟอร์ม",time:20,lesson:"ข้อมูลจากฟอร์มที่ส่งแบบ POST จะถูกรับผ่านตัวแปรพิเศษ $_POST โดยใช้ชื่อ name ของช่องกรอกเป็นคีย์",code:'<form method="post">\n  <input name="user">\n</form>\n<?php echo $_POST["user"]; ?>',q:"ข้อมูลที่ส่งด้วย method post ถูกอ่านจากตัวแปรใด?",opts:["$_GET","$_POST","$_FILE"],a:1},
+  {id:108,title:"เรียงโค้ด: คำนวณผลรวม",time:30,type:'order',lesson:"สลับบรรทัดให้ถูกต้อง เพื่อให้โปรแกรมคำนวณผลรวมของเลข 1 ถึง 5 ได้",lines:['$sum = 0;','for ($i = 1; $i <= 5; $i++) {','  $sum += $i;','}','echo $sum;']},
+  {id:109,title:"เรียงโค้ด: ตรวจเลขคู่-คี่",time:30,type:'order',lesson:"สลับบรรทัดให้ถูกต้อง เพื่อให้โปรแกรมตรวจว่าเลขเป็นเลขคู่หรือเลขคี่",lines:['$n = 7;','if ($n % 2 == 0) {','  echo "เลขคู่";','} else {','  echo "เลขคี่";','}']}
+];
+const HTML_LEVELS = [
+  {id:201,title:"โครงสร้างหน้าเว็บ",time:25,lesson:"หน้าเว็บ HTML มี 2 ส่วนหลัก คือ &lt;head&gt; เก็บข้อมูลของหน้า เช่น ชื่อเรื่อง และ &lt;body&gt; เก็บเนื้อหาที่แสดงให้ผู้ใช้เห็น",code:'<html>\n<head>\n  <title>My Page</title>\n</head>\n<body>\n  <p>Hello</p>\n</body>\n</html>',q:"เนื้อหาที่แสดงบนหน้าเว็บอยู่ในแท็กใด?",opts:["&lt;head&gt;","&lt;body&gt;","&lt;title&gt;"],a:1},
+  {id:202,title:"หัวข้อและย่อหน้า",time:25,lesson:"แท็ก &lt;h1&gt; ถึง &lt;h6&gt; ใช้ทำหัวข้อ โดย h1 ใหญ่สุดและ h6 เล็กสุด ส่วน &lt;p&gt; ใช้ทำย่อหน้า",code:'<h1>สวัสดี</h1>\n<h6>หัวข้อย่อย</h6>\n<p>ยินดีต้อนรับ</p>',q:"แท็กใดแสดงหัวข้อที่ใหญ่ที่สุด?",opts:["&lt;h1&gt;","&lt;h6&gt;","&lt;p&gt;"],a:0},
+  {id:203,title:"ลิงก์ด้วย <a>",time:25,memory:true,memorizeTime:6,lesson:"แท็ก &lt;a&gt; ใช้สร้างลิงก์ โดยเก็บที่อยู่ปลายทางไว้ในแอตทริบิวต์ href",code:'<a href="https://example.com">เว็บตัวอย่าง</a>',q:"ที่อยู่ปลายทางของลิงก์เก็บไว้ในแอตทริบิวต์ใด?",opts:["href","src","alt"],a:0},
+  {id:204,title:"รูปภาพด้วย <img>",time:20,lesson:"แท็ก &lt;img&gt; แสดงรูปภาพ โดย src คือที่อยู่ไฟล์ภาพ และ alt คือข้อความอธิบายภาพ ใช้เมื่อภาพโหลดไม่ได้หรือสำหรับผู้ใช้โปรแกรมอ่านหน้าจอ",code:'<img src="cat.jpg" alt="แมวนอนหลับ">',q:"แอตทริบิวต์ alt ใช้ทำอะไร?",opts:["กำหนดขนาดรูป","อธิบายรูปเป็นข้อความ","กำหนดที่อยู่ไฟล์รูป"],a:1},
+  {id:205,title:"รายการ ul และ li",time:20,lesson:"&lt;ul&gt; คือรายการแบบจุด (ไม่เรียงลำดับ) ส่วน &lt;ol&gt; คือรายการแบบตัวเลข โดยแต่ละรายการอยู่ใน &lt;li&gt;",code:'<ul>\n  <li>ข้าว</li>\n  <li>น้ำ</li>\n</ul>',q:"รายการแบบจุดใช้แท็กใดครอบ?",opts:["&lt;ul&gt;","&lt;ol&gt;","&lt;li&gt;"],a:0},
+  {id:206,title:"ฟอร์มและช่องกรอก",time:20,memory:true,memorizeTime:6,lesson:"&lt;form&gt; ครอบช่องกรอกข้อมูล ส่วน &lt;input&gt; เป็นช่องกรอก ชนิดของช่องกำหนดด้วย type เช่น text หรือ password",code:'<form>\n  <input type="text" name="user">\n  <button>ส่ง</button>\n</form>',q:"ช่องกรอกข้อความบรรทัดเดียวใช้ type อะไร?",opts:["text","submit","check"],a:0},
+  {id:207,title:"ตาราง",time:20,lesson:"ตารางใช้ &lt;table&gt; โดย &lt;tr&gt; คือแถว และ &lt;td&gt; คือเซลล์ข้อมูลในแถวนั้น",code:'<table>\n  <tr>\n    <td>A</td>\n    <td>B</td>\n  </tr>\n</table>',q:"แท็ก &lt;tr&gt; คืออะไร?",opts:["แถวของตาราง","คอลัมน์ของตาราง","หัวข้อของตาราง"],a:0},
+  {id:208,title:"เรียงโค้ด: โครงหน้าเว็บ",time:40,type:'order',lesson:"สลับบรรทัดให้ถูกต้อง เพื่อสร้างโครงหน้าเว็บที่มีส่วน head และ body (แท็กเปิดต้องมีแท็กปิดเสมอ)",lines:['<html>','  <head>','    <title>My Page</title>','  </head>','  <body>','    <h1>Hello</h1>','  </body>','</html>']},
+  {id:209,title:"เรียงโค้ด: รายการ",time:30,type:'order',lesson:"สลับบรรทัดให้ถูกต้อง เพื่อสร้างรายการแบบจุดเรียงตามลำดับ HTML, CSS, JS",lines:['<ul>','  <li>HTML</li>','  <li>CSS</li>','  <li>JS</li>','</ul>']}
+];
+const CHAPTERS = [
+  {id:1,name:'C#',levels:CS_LEVELS,glyph:['int','if','for','f()','[ ]','case','" "','class','Σ','%']},
+  {id:2,name:'PHP',levels:PHP_LEVELS,glyph:['echo','if','for','[ ]','f()','as','$_','Σ','%']},
+  {id:3,name:'HTML',levels:HTML_LEVELS,glyph:['html','h1','href','img','ul','input','table','tree','li']}
+];
+const ALL = CS_LEVELS.concat(PHP_LEVELS,HTML_LEVELS);
+const cur = ()=> CHAPTERS.find(c=>c.id===state.chapter) || CHAPTERS[0];
+const lvNo = lv=> CHAPTERS.find(c=>c.levels.includes(lv)).levels.indexOf(lv)+1;
+
+
+const KEY = "csquest_state_v1";
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {name:"", completed:{}, history:[], seenIntro:false};
+}
+function save(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+
+let state = load();
+let timerHandle = null, memoHandle = null;
+function clearTimers(){
+  if(timerHandle){ clearInterval(timerHandle); timerHandle=null; }
+  if(memoHandle){ clearInterval(memoHandle); memoHandle=null; }
+}
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function esc(s){ return s.replace(/</g,'&lt;'); }
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function totalScore(){
+  return Object.values(state.completed).reduce((a,b)=>a+b,0);
+}
+
+function hl(src){
+  return esc(src).replace(/("(?:[^"\\]|\\.)*")|(\/\/.*)|(&lt;\/?(?:html|head|body|title|h[1-6]|p|a|img|ul|ol|li|div|span|form|input|button|table|tr|td|th|label|meta|link)\b)|\b(int|string|double|bool|if|else|for|while|switch|case|default|break|return|static|class|public|new|true|false|echo|function|foreach|as|elseif|null|href|src|alt)\b|(\$\w+)|\b(\d+(?:\.\d+)?)\b/g,
+    (m,st,c,tg,k,v)=>`<span class="${st?'s':c?'c':(tg||k)?'k':v?'v':'n'}">${m}</span>`);
+}
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function buzz(){ SFX.bad(); try{ navigator.vibrate&&navigator.vibrate(80); }catch(e){} }
+function celebrate(msg,quiet){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2000);
+  if(quiet||reduced()) return;
+  const cols=['#5ee6c4','#f2a65a','#7cc4ff','#c9a7ff','#e8667a'];
+  for(let i=0;i<28;i++){
+    const d=document.createElement('div'); d.className='confetti';
+    const a=Math.random()*Math.PI*2, r=80+Math.random()*140;
+    d.style.cssText=`background:${cols[i%5]};left:50%;top:40%;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r+60}px;--r:${Math.random()*720-360}deg`;
+    document.body.appendChild(d); setTimeout(()=>d.remove(),1200);
+  }
+}
+function timerUI(label,t,id){ return `${label} <b id="${id}">${t}</b> วินาที<div class="tbar"><i id="tfill"></i></div>`; }
+function setBar(t,total){
+  const f=document.getElementById('tfill'); if(!f) return;
+  f.offsetWidth; f.style.width=Math.max(0,(t-1)/total*100)+'%';
+  f.parentNode.classList.toggle('low',t<=5);
+}
+let AC=null, muted=false;
+try{ muted=localStorage.getItem('csq_mute')==='1'; }catch(e){}
+function tone(f,t0,d,type,v){
+  if(muted) return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
+    const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+t0;
+    o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v||0.15,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+0.02);
+  }catch(e){}
+}
+const SFX={
+  tap:()=>tone(520,0,0.05,'triangle',0.08),
+  tick:()=>tone(880,0,0.04,'square',0.05),
+  ok:()=>{ tone(660,0,0.12); tone(880,0.1,0.18); },
+  bad:()=>{ tone(220,0,0.18,'sawtooth',0.1); tone(165,0.14,0.25,'sawtooth',0.1); },
+  win:st=>{ [523,659,784,1047].slice(0,st+1).forEach((f,i)=>tone(f,i*0.11,0.22,'triangle',0.16)); }
+};
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button'); if(b&&!b.disabled&&!b.hasAttribute('data-i')&&b.id!=='muteBtn') SFX.tap(); });
+window.addEventListener('DOMContentLoaded',()=>{
+  const sb=document.getElementById('statbar'); if(!sb) return;
+  const b=document.createElement('button'); b.className='navlink'; b.id='muteBtn'; b.style.fontSize='18px';
+  const paint=()=>{ b.textContent=muted?'🔇':'🔊'; b.setAttribute('aria-label',muted?'เปิดเสียง':'ปิดเสียง'); };
+  b.onclick=()=>{ muted=!muted; try{ localStorage.setItem('csq_mute',muted?'1':'0'); }catch(e){} paint(); SFX.tap(); };
+  paint(); sb.insertAdjacentElement('afterend',b);
+});
+let tLeft=0;
+const starsOf=sc=>Math.min(3,Math.max(1,sc/5-1));
+const starStr=sc=>'★'.repeat(starsOf(sc))+'☆'.repeat(3-starsOf(sc));
+function bestPill(id){ const b=state.completed[id]; return b===undefined?'':` <span class="pill">🔁 สถิติ ${starStr(b)}</span>`; }
+function award(lv,left){
+  const r=left/lv.time, st=r>=0.5?3:r>=0.2?2:1, sc=5+5*st, old=state.completed[lv.id];
+  if(old!==undefined && sc<=old){ SFX.ok(); celebrate('สถิติเดิม '+starStr(old)+' · ลองให้เร็วขึ้นอีกนิด',true); return; }
+  state.completed[lv.id]=sc;
+  state.history.push({level:CHAPTERS.find(c=>c.levels.includes(lv)).name+' · '+lv.title,date:todayStr(),score:old===undefined?sc:sc-old,stars:st});
+  save(state); renderStats();
+  SFX.win(st);
+  celebrate(old===undefined?`ผ่านด่านแล้ว ${'★'.repeat(st)} +${sc} คะแนน`:`ทำลายสถิติ! ${'★'.repeat(st)} +${sc-old} คะแนน`);
+}
+function showAgain(){ const a=document.getElementById('againBtn'); if(a){ a.style.display='inline-block'; a.onclick=()=>go('level',state.arg); } }
+let shownScore=null;
+function renderStats(){
+  const bar=document.getElementById('statbar');
+  if(!state.name){ bar.innerHTML=""; shownScore=null; return; }
+  const sc=totalScore(), from=shownScore===null?sc:shownScore;
+  bar.innerHTML=`<span>⭐ <b id="scoreNum">${from}</b> คะแนน</span>`;
+  shownScore=sc;
+  if(sc>from){
+    const el=document.getElementById('scoreNum'); el.classList.add('bump'); let v=from;
+    const h=setInterval(()=>{ v++; el.textContent=v; if(v>=sc) clearInterval(h); },60);
+  }
+}
+
+function go(view, arg){
+  clearTimers();
+  state.view = view; state.arg = arg;
+  render();
+}
+
+function render(){
+  const app = document.getElementById('app');
+  renderStats();
+  if(!state.name){ app.innerHTML = loginView(); bindLogin(); return; }
+  const v = state.view || 'map';
+  if(v==='intro') app.innerHTML = introView();
+  else if(v==='map') app.innerHTML = mapView();
+  else if(v==='level') app.innerHTML = levelView(state.arg);
+  else if(v==='history') app.innerHTML = historyView();
+  bindCurrent(v);
+}
+
+function loginView(){
+  return `<div class="card">
+    <pre id="hello" style="min-height:3.4em;margin:0 0 14px"></pre>
+    <h2>เข้าสู่ระบบ</h2>
+    <p class="muted">พิมพ์ชื่อของคุณเพื่อเริ่มเควส C#</p>
+    <input type="text" id="nameInput" placeholder="ชื่อผู้เล่น">
+    <div style="height:12px"></div>
+    <button class="btn" id="loginBtn">เริ่มเล่น</button>
+  </div>`;
+}
+function bindLogin(){
+  const hp=document.getElementById('hello'), full='Console.WriteLine("พร้อมเริ่มเควสหรือยัง?");';
+  if(reduced()) hp.innerHTML=hl(full);
+  else { let n=0; const h=setInterval(()=>{
+    if(!document.body.contains(hp)){ clearInterval(h); return; }
+    n++; hp.innerHTML=hl(full.slice(0,n))+(n<full.length?'<i class="cur"></i>':'');
+    if(n>=full.length) clearInterval(h);
+  },55); }
+  document.getElementById('loginBtn').onclick = ()=>{
+    const v = document.getElementById('nameInput').value.trim();
+    if(!v) return;
+    state.name = v; save(state); go(state.seenIntro ? 'map' : 'intro');
+  };
+}
+
+function introView(){
+  return `<div class="card">
+    <span class="pill">ก่อนเริ่มเกม</span>
+    <h2>รู้จัก C# กันก่อน</h2>
+    <p>C# (อ่านว่า ซีชาร์ป) เป็นภาษาโปรแกรมที่ใช้เขียนได้หลากหลาย ตั้งแต่เว็บ เกม ไปจนถึงแอปพลิเคชันเดสก์ท็อป ในเควสนี้คุณจะได้เรียนรู้พื้นฐาน C# (บท 1), PHP (บท 2) และ HTML (บท 3) ทีละด่าน</p>
+    <ul style="margin:14px 0; padding-left:20px; line-height:1.9;">
+      <li>แต่ละ <b>ด่าน</b> มีบทเรียนสั้นๆ พร้อมตัวอย่างโค้ด</li>
+      <li>จบบทเรียนแล้วทำ <b>แบบทดสอบ</b> 1 ข้อเพื่อผ่านด่าน</li>
+      <li>ผ่านด่านแล้วจะได้ <b>คะแนนสะสม</b> และปลดล็อกด่านถัดไป</li>
+      <li>ตอบเร็วได้ <b>★ สูงสุด 3 ดวง</b> (10–20 คะแนน) เล่นซ้ำเพื่อทำลายสถิติได้ตลอด</li>
+    </ul>
+    <button class="btn" id="startBtn">เข้าใจแล้ว เริ่มเล่นเลย</button>
+  </div>`;
+}
+const RANKS=['มือใหม่','นักฝึกโค้ด','นักเขียนโค้ด','เซียนภาษา'];
+function mapView(){
+  const ch=cur(), L=ch.levels, n=L.length, dn=L.filter(l=>state.completed[l.id]!==undefined).length, X=j=>j%2?72:28;
+  const stT=L.reduce((a,l)=>a+(state.completed[l.id]!==undefined?starsOf(state.completed[l.id]):0),0), rank=stT===n*3?'ตำนาน '+ch.name:RANKS[Math.min(3,Math.floor(dn/n*4))], redo=L.some(l=>state.completed[l.id]!==undefined&&starsOf(state.completed[l.id])<3);
+  const parts=L.map((lv,i)=>{
+    const prevDone=i===0||state.completed[L[i-1].id]!==undefined;
+    const done=state.completed[lv.id]!==undefined;
+    const cls=done?'done'+(starsOf(state.completed[lv.id])===3?' max':''):(prevDone?'ready':'locked');
+    const link=i?`<svg class="link ${prevDone?'on':''}" viewBox="0 0 100 36" preserveAspectRatio="none"><path d="M${X(i-1)} 0C${X(i-1)} 20 ${X(i)} 16 ${X(i)} 36"/></svg>`:'';
+    return link+`<button class="level ${i%2?'R':'L'} ${cls}" data-id="${lv.id}" ${prevDone?'':'disabled'}><div class="orb">${prevDone?ch.glyph[i]:'🔒'}</div><b>ด่าน ${i+1}</b><div class="t">${lv.title}</div><div class="muted" style="margin-top:2px;font-size:12px">${done?starStr(state.completed[lv.id])+' · '+state.completed[lv.id]+' คะแนน':(prevDone?'พร้อมเล่น':'ล็อกอยู่')}</div></button>`;
+  }).join('');
+  return `<div class="row" style="justify-content:space-between; margin-bottom:12px;">
+      <pre style="margin:0;padding:6px 10px;font-size:12px">${hl('Console.WriteLine("สวัสดี, '+state.name+'");')}</pre>
+      <div class="row" style="gap:14px;">
+        <button class="navlink" id="toIntro">วิธีเล่น</button>
+        <button class="navlink" id="toHistory">ดูประวัติย้อนหลัง →</button>
+        <button class="navlink" id="logoutBtn">ออกจากระบบ</button>
+      </div>
+    </div>
+    <div class="row" style="gap:8px;margin-bottom:12px">${CHAPTERS.map(c=>`<button class="tab ${c.id===ch.id?'on':''}" data-ch="${c.id}">บท ${c.id} · ${c.name}</button>`).join('')}</div>
+    <div class="card"><div class="row" style="justify-content:space-between"><b>${rank}</b><span class="muted">${dn}/${n} ด่าน · ★ ${stT}/${n*3}</span></div><div class="tbar" style="margin-top:10px"><i style="width:${dn/n*100}%;transition:none"></i></div></div>
+    ${redo?'<button class="btn ghost" id="randBtn" style="margin:12px 0 0">🎯 สุ่มด่านเก็บดาวเพิ่ม</button>':(dn===n?'<p class="muted" style="margin:12px 0 0">🏆 เก็บครบทุกดาวแล้ว!</p>':'')}<div class="path">${parts}</div>`;
+}
+function bindCurrent(v){
+  if(v==='intro'){
+    document.getElementById('startBtn').onclick = ()=>{
+      state.seenIntro = true; save(state); go('map');
+    };
+  } else if(v==='map'){
+    document.querySelectorAll('.level').forEach(b=>{
+      b.onclick = ()=> go('level', parseInt(b.dataset.id));
+    });
+    document.getElementById('toHistory').onclick = ()=> go('history');
+    document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ state.chapter=parseInt(t.dataset.ch); save(state); go('map'); });
+    const rb=document.getElementById('randBtn');
+    if(rb) rb.onclick=()=>{ const c=cur().levels.filter(l=>state.completed[l.id]!==undefined&&starsOf(state.completed[l.id])<3); go('level',c[Math.floor(Math.random()*c.length)].id); };
+    document.getElementById('toIntro').onclick = ()=> go('intro');
+    document.getElementById('logoutBtn').onclick = ()=>{
+      state.name = ''; state.view = undefined; save(state); render();
+    };
+  } else if(v==='level'){
+    const lv = ALL.find(l=>l.id===state.arg);
+    const backBtn = document.getElementById('backBtn');
+    if(backBtn) backBtn.onclick = ()=> go('map');
+    const nextBtn = document.getElementById('nextBtn');
+    if(nextBtn) nextBtn.onclick = ()=> go('map');
+
+    if(lv.type==='order'){
+      let pool = shuffle(lv.lines.map((l,i)=>({text:l, idx:i})));
+      let answer = [];
+      const answerArea = document.getElementById('answerArea');
+      const poolArea = document.getElementById('poolArea');
+      function renderOrder(){
+        answerArea.innerHTML = answer.length ? answer.map((it,pos)=>`<div class="opt" style="cursor:default;"><b>${pos+1}.</b> <code>${hl(it.text)}</code></div>`).join('') : '<p class="muted">แตะบรรทัดด้านล่างตามลำดับ</p>';
+        poolArea.innerHTML = pool.map((it,pi)=>`<button class="opt" data-pi="${pi}"><code>${hl(it.text)}</code></button>`).join('');
+        poolArea.querySelectorAll('.opt').forEach(b=>{
+          b.onclick = ()=>{
+            const pi = parseInt(b.dataset.pi);
+            answer.push(pool[pi]); pool.splice(pi,1);
+            renderOrder();
+            if(pool.length===0) finishOrder();
+          };
+        });
+      }
+      function finishOrder(){
+        if(timerHandle){ clearInterval(timerHandle); timerHandle=null; }
+        const correct = answer.length===lv.lines.length && answer.every((it,pos)=> it.idx===pos);
+        answerArea.innerHTML = answer.map((it,pos)=>{
+          const ok = it.idx===pos;
+          return `<div class="opt ${ok?'correct':'wrong'}" style="cursor:default;"><b>${pos+1}.</b> <code>${hl(it.text)}</code></div>`;
+        }).join('');
+        if(!correct) buzz(); document.getElementById('timerArea').textContent = correct ? '✅ เรียงถูกต้อง!' : '❌ ลำดับยังไม่ถูกต้อง';
+        if(correct) award(lv,tLeft);
+        document.getElementById('nextBtn').style.display='inline-block'; showAgain();
+      }
+      document.getElementById('resetBtn').onclick = ()=>{
+        pool = shuffle(lv.lines.map((l,i)=>({text:l, idx:i})));
+        answer = [];
+        renderOrder();
+      };
+      renderOrder();
+      let t = lv.time;
+      const area = document.getElementById('timerArea');
+      area.innerHTML = timerUI('⏱ เหลือเวลา',t,'timeLeft'); setBar(t,lv.time); tLeft=t;
+      timerHandle = setInterval(()=>{
+        t--;
+        const el = document.getElementById('timeLeft');
+        if(el) el.textContent = t; setBar(t,lv.time); tLeft=t; if(t<=5&&t>0) SFX.tick();
+        if(t<=0){ clearInterval(timerHandle); timerHandle=null; finishOrder(); }
+      }, 1000);
+      return;
+    }
+
+    const optsWrap = document.getElementById('optsWrap');
+    function revealAnswer(awardIfCorrect, chosenBtn){
+      optsWrap.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+      const correctBtn = optsWrap.querySelector(`.opt[data-i="${lv.a}"]`);
+      correctBtn.classList.add('correct');
+      if(chosenBtn && chosenBtn !== correctBtn) { chosenBtn.classList.add('wrong'); buzz(); }
+      if(awardIfCorrect) award(lv,tLeft);
+      document.getElementById('nextBtn').style.display='inline-block'; showAgain();
+    }
+    function startQuizTimer(){
+      let t = lv.time;
+      const area = document.getElementById('timerArea');
+      area.innerHTML = timerUI('⏱ เหลือเวลา',t,'timeLeft'); setBar(t,lv.time); tLeft=t;
+      timerHandle = setInterval(()=>{
+        t--;
+        const el = document.getElementById('timeLeft');
+        if(el) el.textContent = t; setBar(t,lv.time); tLeft=t; if(t<=5&&t>0) SFX.tick();
+        if(t<=0){
+          clearInterval(timerHandle); timerHandle=null;
+          area.innerHTML = '⏱ หมดเวลา!';
+          revealAnswer(false, null);
+        }
+      }, 1000);
+    }
+    optsWrap.querySelectorAll('.opt').forEach(b=>{
+      b.onclick = ()=>{
+        if(timerHandle){ clearInterval(timerHandle); timerHandle=null; }
+        const idx = parseInt(b.dataset.i);
+        const correct = idx === lv.a;
+        revealAnswer(correct, b);
+      };
+    });
+    if(lv.memory){
+      let m = lv.memorizeTime || 6; const mt = m;
+      optsWrap.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+      const area = document.getElementById('timerArea');
+      area.innerHTML = timerUI('🧠 จำโค้ดนี้ไว้ให้ดี เหลือ',m,'memLeft'); setBar(m,mt);
+      memoHandle = setInterval(()=>{
+        m--;
+        const el = document.getElementById('memLeft');
+        if(el) el.textContent = m; setBar(m,mt);
+        if(m<=0){
+          clearInterval(memoHandle); memoHandle=null;
+          document.getElementById('codeArea').innerHTML = '<p class="muted">🙈 โค้ดถูกซ่อนแล้ว ตอบจากความจำ!</p>';
+          optsWrap.querySelectorAll('.opt').forEach(o=>o.disabled=false);
+          startQuizTimer();
+        }
+      }, 1000);
+    } else {
+      startQuizTimer();
+    }
+  } else if(v==='history'){
+    document.getElementById('backBtn').onclick = ()=> go('map');
+    const gp=document.getElementById('goPlay'); if(gp) gp.onclick=()=>go('map');
+  }
+}
+
+function levelView(id){
+  const lv = ALL.find(l=>l.id===id);
+  if(lv.type==='order'){
+    return `<button class="navlink" id="backBtn">← กลับแผนที่ด่าน</button>
+    <div class="card" style="margin-top:12px;">
+      <span class="pill">ด่าน ${lvNo(lv)}</span>${bestPill(lv.id)} <span class="pill">🧩 เรียงลำดับโค้ด</span>
+      <h2>${lv.title}</h2>
+      <p>${lv.lesson}</p>
+    </div>
+    <div class="card">
+      <div class="muted" id="timerArea" style="margin:12px 0"></div>
+      <p class="muted">แตะบรรทัดด้านล่างตามลำดับที่ถูกต้อง</p>
+      <div id="answerArea" style="margin-bottom:10px;"></div>
+      <div id="poolArea"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn ghost" id="resetBtn">รีเซ็ต</button>
+        <button class="btn" id="nextBtn" style="display:none;">กลับไปหน้าแผนที่</button>
+        <button class="btn ghost" id="againBtn" style="display:none;">🔁 เล่นอีกครั้ง</button>
+      </div>
+    </div>`;
+  }
+  return `<button class="navlink" id="backBtn">← กลับแผนที่ด่าน</button>
+  <div class="card" style="margin-top:12px;">
+    <span class="pill">ด่าน ${lvNo(lv)}</span>${bestPill(lv.id)}${lv.memory?' <span class="pill">⏱ ทดสอบความจำ</span>':' <span class="pill">⏱ จับเวลา</span>'}
+    <h2>${lv.title}</h2>
+    <p>${lv.lesson}</p>
+    <div id="codeArea"><pre>${hl(lv.code)}</pre></div>
+  </div>
+  <div class="card">
+    <h3>แบบทดสอบท้ายด่าน</h3>
+    <div class="muted" id="timerArea" style="margin:12px 0"></div>
+    <p>${lv.q}</p>
+    <div id="optsWrap">${shuffle(lv.opts.map((o,i)=>[o,i])).map(([o,i])=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
+    <button class="btn" id="nextBtn" style="display:none; margin-top:10px;">กลับไปหน้าแผนที่</button>
+    <button class="btn ghost" id="againBtn" style="display:none; margin:10px 0 0 8px;">🔁 เล่นอีกครั้ง</button>
+  </div>`;
+}
+
+function historyView(){
+  const rows = state.history.slice().reverse().map(h=>`<tr><td>${h.date}</td><td>${h.level}</td><td>+${h.score}${h.stars?' '+'★'.repeat(h.stars):''}</td></tr>`).join('');
+  return `<button class="navlink" id="backBtn">← กลับแผนที่ด่าน</button>
+  <div class="card" style="margin-top:12px;">
+    <h2>ประวัติการเรียนย้อนหลัง</h2>
+    ${state.history.length ? `<table><tr><th>วันที่</th><th>ด่าน</th><th>คะแนน</th></tr>${rows}</table>` : `<div style="text-align:center;padding:12px 0"><pre style="display:inline-block;text-align:left">${hl('// ยังไม่มีประวัติ\n// ลองเล่นด่านแรกดูสิ')}</pre><div><button class="btn" id="goPlay">เริ่มเล่นด่านแรก</button></div></div>`}
+  </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
